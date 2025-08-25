@@ -1,0 +1,78 @@
+document.getElementById('submitApplication').addEventListener('click', async () => {
+    const formData = {
+        applicantName: document.getElementById('applicantName').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        associationName: document.getElementById('associationName').value,
+        pandalAddress: document.getElementById('pandalAddress').value,
+        locationType: document.getElementById('locationType').value,
+        policeStation: document.getElementById('policeStation').value,
+        startDate: document.getElementById('startDate').value,
+        idolHeight: parseFloat(document.getElementById('idolHeight').value),
+        pandalHeight: parseFloat(document.getElementById('pandalHeight').value),
+        idolMaterial: document.getElementById('idolMaterial').value,
+        immersionDate: document.getElementById('immersionDate').value,
+        immersionLocation: document.getElementById('immersionLocation').value,
+        immersionRoute: document.getElementById('immersionRoute').value,
+        safetySetup: document.getElementById('safetySetup').value,
+        useDJ: document.getElementById('useDJ').value,
+        djStart: document.getElementById('djStart').value,
+        djEnd: document.getElementById('djEnd').value,
+        committeeMembers: Array.from(document.querySelectorAll('.member-name')).map((nameInput, index) => ({
+            name: nameInput.value,
+            phone: document.querySelectorAll('.member-phone')[index].value
+        }))
+    };
+
+    // Basic validation
+    if (!formData.applicantName || !formData.email || !formData.phone || !formData.associationName ||
+        !formData.pandalAddress || !formData.locationType || !formData.policeStation ||
+        !formData.startDate || isNaN(formData.idolHeight) || isNaN(formData.pandalHeight) ||
+        !formData.idolMaterial || !formData.immersionDate ||
+        !formData.immersionLocation || !formData.immersionRoute || !formData.safetySetup ||
+        !formData.useDJ || formData.committeeMembers.some(member => !member.name || !member.phone)) {
+        alert('Please fill out all required fields.');
+        return;
+    }
+
+    // Auto-checks
+    if (formData.idolHeight > 12) {
+        alert('Idol height must not exceed 12 feet.');
+        return;
+    }
+
+    const start = new Date(formData.startDate);
+    const immersion = new Date(formData.immersionDate);
+    const duration = Math.ceil((immersion - start) / (1000 * 60 * 60 * 24));
+    if (duration > 9 || duration < 1) {
+        alert('Festival duration must be between 1 and 9 days.');
+        return;
+    }
+
+    if (formData.useDJ === 'Yes') {
+        if (!formData.djStart || !formData.djEnd) {
+            alert('Please provide DJ timings.');
+            return;
+        }
+        const endTime = parseInt(formData.djEnd.split(':')[0]);
+        if (endTime > 22) {
+            alert('DJ/Sound system not allowed after 10 PM.');
+            return;
+        }
+    }
+
+    if (formData.idolMaterial !== 'Clay') {
+        if (!confirm('It is recommended to use eco-friendly clay idols. Proceed anyway?')) {
+            return;
+        }
+    }
+
+    try {
+        // Send form data to Formspree
+        await axios.post('https://formspree.io/f/your-form-id', formData); // Replace with your Formspree endpoint
+        alert('Application submitted successfully! You will receive an NOC with QR code after verification.');
+    } catch (error) {
+        console.error('Error submitting application:', error);
+        alert('An error occurred while submitting the application. Please try again.');
+    }
+});
